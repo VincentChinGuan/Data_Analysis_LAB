@@ -20,17 +20,24 @@ from schema import SCHEMA
 def ingest(path):
     """Stage 1, Ingest: read one file into a DataFrame."""
     # Read the parquet file, add a source_file column, return the DataFrame
-
+    df = pd.read_parquet(path)
+    df["source_file"] = Path(path).name
+    return df
 
 def validate(df, schema):
     """Stage 2, Validate: list the columns in schema that df does not have."""
     # Return a list of names. An empty list means the file passes
-
+    missing = []
+    for name in schema:
+        if name not in df.columns:
+            missing.append(name)
+    return missing        
 
 def preprocess(frames):
     """Stage 3, Preprocess: make one table from the files."""
     # Combine the files, remove duplicate rows, return the table
-
+    merged_df = pd.concat(frames, ignore_index= True)
+    return merged_df.drop_duplicates()
 
 def store(df):
     """Stage 4, Store: save the table to files and to the database."""
@@ -45,7 +52,12 @@ def main():
     frames = []
 
     for path in sorted(Path("data/raw").glob("*.parquet")):
-        pass  # Ingest and validate each file; keep the files that pass
+        df = ingest(path)
+
+        if validate(df , SCHEMA):
+            print(f"{path.name} skipped , missing: {validate(df, SCHEMA)}")
+        print(f"{path.name} \n {len(df)} rows \n {check_missing(df)} missing values \n {check_duplicates(df)} duplicates") 
+        frames.append(df)    # Ingest and validate each file; keep the files that pass
 
     # Preprocess the files that passed, then store the result
 

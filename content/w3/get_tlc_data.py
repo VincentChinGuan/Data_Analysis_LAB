@@ -12,7 +12,7 @@ MONTHS = ["2026-07", "2026-08", "2026-09"]
 
 
 def main():
-    raw = Path("data/raw")
+    raw = Path("w3/data/raw")
     raw.mkdir(parents=True, exist_ok=True)
 
     for month in MONTHS:
